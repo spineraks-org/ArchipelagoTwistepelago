@@ -34,6 +34,7 @@ class TwistepelagoWorld(World):
     game: str = "Twistepelago"
     options_dataclass = TwistepelagoOptions
     web = TwistepelagoWeb()
+    ap_world_version = "0.0.2"
     item_name_groups = item_groups
     
     item_name_to_id = {
@@ -77,13 +78,17 @@ class TwistepelagoWorld(World):
         "Right Hand on Blue": 132,
         "Right Hand on Green": 133,
         "Right Hand on Yellow": 134,
+        "Both Hands on Red": 141,
+        "Both Feet on Blue": 151,
+        "Left Hand and Foot on Yellow": 161,
+        "Right Hand and Foot on Green": 171,
         "Timer Speedup": 200,
+        "Star": 201,
         "Filler": 300,
         "Victory": 301,
     }
     
-    location_name_to_id = {f"{i} score": 67 + i for i in range(1,49)}
-    ap_world_version = "0.0.1"
+    location_name_to_id = {f"{i} score": 67 + i for i in range(1,101)}
     
     def create_item(self, name: str) -> Item:
         return Item(name, ItemClassification.filler if name == "Filler" else ItemClassification.progression, 
@@ -93,17 +98,15 @@ class TwistepelagoWorld(World):
         return "Filler"   
         
     def create_items(self):
+        
+        # make a list spots which has all keys of item_name_to_id with id between 60 and 99:
         spots = []
-        for colors in ["Red", "Blue", "Green", "Yellow"]:
-            for i in range(1, 7):
-                spots.append(f"{colors} Spot #{i}")
-                
         dots = []
-        limbs = ["Left Foot", "Right Foot", "Left Hand", "Right Hand"]
-        colors = ["Red", "Blue", "Green", "Yellow"]
-        for limb in limbs:
-            for color in colors:
-                dots.append(f"{limb} on {color}")
+        for item_name, item_id in self.item_name_to_id.items():
+            if 60 <= item_id < 100:
+                spots.append(item_name)
+            if 100 <= item_id < 200:
+                dots.append(item_name)
                 
         # pick 4 random spots and put them in start inventory
         for color in ["Red", "Blue", "Green", "Yellow"]:
@@ -117,10 +120,9 @@ class TwistepelagoWorld(World):
             
         items_to_add = spots + dots
         items_to_add += ["Timer Speedup"] * 8
-        items_to_add += [self.get_filler_item_name()] * 7
-        
-        
-        
+        items_to_add += ["Star"] * 4
+        items_to_add += [self.get_filler_item_name()] * 51
+       
         for item in items_to_add:
             self.multiworld.itempool.append(self.create_item(item))
 
@@ -128,14 +130,16 @@ class TwistepelagoWorld(World):
         #locations - equal to the number of steps
         self.menu = Region("Menu", self.player, self.multiworld)
 
-        for i in range(1, 49):
+        for i in range(1, 101):
             loc = TwistepelagoLocation(self.player, f"{i} score", address=67+i, parent=self.menu)
             self.menu.locations.append(loc)
 
         self.multiworld.regions.append(self.menu)
         
-        self.get_location("48 score").place_locked_item(self.create_item("Victory"))
-        self.get_location("48 score").address = None
+        score_for_goal = self.options.score_for_goal.value
+        
+        self.get_location(f"{score_for_goal} score").place_locked_item(self.create_item("Victory"))
+        self.get_location(f"{score_for_goal} score").address = None
         
     def calculate_possible(self, state):
         items = []
@@ -153,7 +157,7 @@ class TwistepelagoWorld(World):
                     possible += 1
                     break
         
-        return possible * (1 + 0.25 * state.count("Timer Speedup", self.player))
+        return possible * (1 + 0.25 * state.count("Timer Speedup", self.player) + 0.5 * state.count("Star", self.player))
     
     def set_rules(self):
         #rules - each step requires having that many clues
@@ -170,4 +174,5 @@ class TwistepelagoWorld(World):
     def fill_slot_data(self):
         slot_data = {}
         slot_data["apworld_version"] = self.ap_world_version
+        slot_data["score_for_goal"] = self.options.score_for_goal.value
         return slot_data
