@@ -1,6 +1,5 @@
 from worlds.AutoWorld import WebWorld, World
 from BaseClasses import Tutorial, Item, ItemClassification, Location, Region
-from worlds.sc2.item import item_groups
 from .Options import TwistepelagoOptions
 import json
 from worlds.generic.Rules import set_rule
@@ -88,6 +87,31 @@ class TwistepelagoWorld(World):
         "Victory": 301,
     }
     
+    fillers = {
+        "Nose": 401,
+        "Jail": 402,
+        "Leg cramp": 403,
+        "Spinner noise": 404,
+        "A knight": 405,
+        "Grass": 406,
+        "Uno reverse": 407,
+        "Get out of jail free card": 408,
+        "Catan wood": 409,
+        "Twisted ankle": 410,
+        "Crisp high five": 411,
+        "Ludo piece": 412,
+        "10 jumping jacks": 413,
+        "Handstand and squat": 414,
+        "Loose button": 415,
+        "Left tentacle on orange": 416,
+        "Cookie": 417,
+        "Water break": 418,
+        "Sip of water": 419,
+        "Some random things from Chris' room": 420,
+    }
+    
+    item_name_to_id = item_name_to_id | fillers
+    
     location_name_to_id = {f"{i} score": 67 + i for i in range(1,101)}
     
     def create_item(self, name: str) -> Item:
@@ -95,7 +119,7 @@ class TwistepelagoWorld(World):
                     self.item_name_to_id[name], self.player)
     
     def get_filler_item_name(self) -> str:
-        return "Filler"   
+        return self.random.choice(list(self.fillers))
         
     def create_items(self):
         
