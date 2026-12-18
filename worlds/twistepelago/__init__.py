@@ -33,7 +33,7 @@ class TwistepelagoWorld(World):
     game: str = "Twistepelago"
     options_dataclass = TwistepelagoOptions
     web = TwistepelagoWeb()
-    ap_world_version = "0.0.2"
+    ap_world_version = "0.0.3"
     item_name_groups = item_groups
     
     item_name_to_id = {
